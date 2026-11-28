@@ -36,7 +36,10 @@ drawLanterns(dt, false);
 fireworks(t, b, dt);
 ctx.save(); ctx.translate(-tiltX * 6, 0); drawClouds(dt); ctx.restore();
 }
-function loop(now) { frame(now); if (!reduce) raf = requestAnimationFrame(loop); }
+function loop(now) {
+if (!typing || ++skip % 5 === 0) { try { frame(now); } catch (err) { if (window.console) console.error(err); } }
+if (!reduce) raf = requestAnimationFrame(loop);
+}
 function reset() {
 cancelAnimationFrame(raf);
 stopMusic();
@@ -138,16 +141,19 @@ micHot = low > 165 ? micHot + dt : Math.max(0, micHot - dt * 2);
 if (micHot > 200) blow();
 }
 blowBtn.addEventListener("click", micOn);
-$("#wish").addEventListener("submit", e => {
-e.preventDefault();
-const inp = $("#wishtxt");
-if (!inp.value.trim() || state === "rest") return;
-inp.value = ""; inp.blur();
+const wishInput = $("#wishtxt");
+function sendWish() {
+if (!wishInput.value.trim() || state === "rest") return;
+wishInput.value = ""; wishInput.blur();
 lanterns.push({ x: mx + (rnd() - .5) * W * .4, y: H + 30, s: 26 * W / 368, v: 42 * W / 368, t: 0, ph: rnd() * TAU, far: false, wish: true });
-window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 setCap("أمنيتك في طريقها للسما…");
+setTimeout(() => { try { stage.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" }); } catch (err) { window.scrollTo(0, 0); } }, 350);
 setTimeout(() => { if (cap.textContent.indexOf("أمنيتك") === 0) setCap(""); }, 7000);
-});
+}
+$("#wishgo").addEventListener("click", sendWish);
+wishInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); sendWish(); } });
+wishInput.addEventListener("focus", () => { typing = true; });
+wishInput.addEventListener("blur", () => { typing = false; });
 function burstAt(e, n, sp) {
 if (sparks.length > 900) return;
 const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = W / 368;

@@ -100,7 +100,7 @@ else { l.y -= l.v * dt / 1000; l.t += dt / 1000; if (l.y < -50) { l.y = H + 40 +
 const x = l.x + Math.sin(l.t * .7 + l.ph) * 10, s = l.s, h = s * 1.3;
 ctx.save(); ctx.translate(x, l.y); ctx.rotate(Math.sin(l.t * .9 + l.ph) * .09);
 ctx.globalAlpha = l.far ? .6 : .92;
-ctx.shadowColor = "rgba(255,170,80,.85)"; ctx.shadowBlur = s * 1.1 * dpr;
+ctx.shadowColor = "rgba(255,170,80,.85)"; ctx.shadowBlur = Math.min(s * 1.1, 16) * dpr;
 const gr = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
 gr.addColorStop(0, "#ffe1a0"); gr.addColorStop(.6, "#ffb45e"); gr.addColorStop(1, "#ff8f3f");
 ctx.fillStyle = gr;
