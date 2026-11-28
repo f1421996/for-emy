@@ -36,11 +36,12 @@ function drawBoy(d) {
 const s = hF;
 ctx.strokeStyle = ctx.fillStyle = d.col; ctx.lineCap = ctx.lineJoin = "round";
 ctx.shadowColor = d.glow; ctx.shadowBlur = 9 * dpr;
-const hip = P(d, 0, HIP), prefK = [d.rx * d.face, d.ry * d.face];
+const sit = d.sit || 0, fk = d.face * (1 - 2 * sit), hip = P(d, 0, HIP);
+const prefK = [d.rx * fk + d.ux * sit * 2, d.ry * fk + d.uy * sit * 2];
 for (const f of d.feet) {
 const an = footPoint(f, .02), cs = Math.cos(f.a), sn = Math.sin(f.a);
 limb(hip, ik(hip, an, .245 * s, .245 * s, prefK), .082 * s);
-line(an, [an[0] + cs * d.face * .06 * s, an[1] + sn * d.face * .06 * s], .056 * s);
+line(an, [an[0] + cs * fk * .06 * s, an[1] + sn * fk * .06 * s], .056 * s);
 }
 line(P(d, 0, HIP + .02), P(d, 0, .725), .175 * s);
 line(P(d, -.055, .775), P(d, .055, .775), .085 * s);
@@ -59,7 +60,7 @@ ctx.strokeStyle = ctx.fillStyle = d.col; ctx.lineCap = ctx.lineJoin = "round";
 ctx.shadowColor = d.glow; ctx.shadowBlur = 9 * dpr;
 for (const f of d.feet) circle(footPoint(f, .015), .022 * s);
 const sL = p(-.07, .785), sR = p(.07, .785), wL = p(-.052, .6), wR = p(.052, .6);
-const cL = g(-.07 - .05 * fl + hx * .35, .34 + d.bob), cR = g(.07 + .05 * fl + hx * .35, .34 + d.bob);
+const cy = Math.max(.34 + d.bob, hy + .04), cL = g(-.07 - .05 * fl + hx * .35, cy), cR = g(.07 + .05 * fl + hx * .35, cy);
 const hL = g(-hw + hx, hy);
 ctx.beginPath(); ctx.moveTo(sL[0], sL[1]); ctx.lineTo(wL[0], wL[1]);
 ctx.quadraticCurveTo(cL[0], cL[1], hL[0], hL[1]);
@@ -85,12 +86,15 @@ ctx.shadowBlur = 0;
 function angles(t) {
 const b = t / BAR, walkP = eio(clamp((b - 1.2) / 2.1)), wD = ss(3.85, 4.05, b);
 const k = b >= 4 ? (b - 4) % 8 : 0;
-const wOpen = ss(4, 4.35, k) * (1 - ss(5.6, 5.95, k)) * wD;
-const wTw = (win(k, 2, 3) + win(k, 6, 7)) * wD;
-const wWave = ss(19.25, 19.5, b) * (1 - ss(20.5, 20.9, b));
-const thc = .11 * Math.sin(Math.PI * (b - 4)) * wD * (1 - .7 * wWave);
-const del = lerp(START, D0, walkP) + (.235 - D0) * wOpen + .035 * wTw;
-return { b, k, wD, wOpen, wTw, wWave, thb: thc - del, thg: thc + del };
+const sitT = blowT === null ? Infinity : Math.max(21 * BAR, blowT + 10);
+const wSit = blowT === null ? 0 : ss(sitT, sitT + 2.4, t), up = 1 - wSit;
+const wGive = ss(10.85, 11, b) * (1 - ss(12, 12.25, b));
+const wOpen = ss(4, 4.35, k) * (1 - ss(5.6, 5.95, k)) * wD * up;
+const wTw = (win(k, 2, 3) + win(k, 6, 7)) * wD * up * (1 - wGive);
+const wWave = ss(19.25, 19.5, b) * (1 - ss(20.5, 20.9, b)) * up;
+const thc = .11 * Math.sin(Math.PI * (b - 4)) * wD * (1 - .7 * wWave) * up;
+const del = lerp(lerp(START, D0, walkP) + (.235 - D0) * wOpen + .035 * wTw, .1, wSit);
+return { b, k, wD, wOpen, wTw, wWave, wSit, wGive, thb: thc - del, thg: thc + del };
 }
 function plant(d) { d.feet[0].a = d.th - d.spread; d.feet[1].a = d.th + d.spread; d.feet[0].lift = d.feet[1].lift = 0; d.stepIdx = -1; }
 function step(d, t, fn, base) {
@@ -122,30 +126,50 @@ let u = 0, turns = 0;
 if (b >= 4 && A.k >= 2 && A.k < 3) { u = A.k - 2; turns = 1; }
 else if (b >= 4 && A.k >= 6 && A.k < 7) { u = A.k - 6; turns = 2; }
 const phi = TAU * turns * eio(u), spinFl = Math.sin(Math.PI * u);
-const sway = Math.cos(Math.PI * (b - 4)) * A.wD;
-const beatBob = -.02 * Math.cos(TAU * (b % 1)) * A.wD;
+const sit = A.wSit, up = 1 - sit;
+const sway = Math.cos(Math.PI * (b - 4)) * A.wD * up;
+const beatBob = -.02 * Math.cos(TAU * (b % 1)) * A.wD * up;
 const walkBob = .012 * Math.abs(Math.sin(Math.PI * t / BEAT)) * walking;
 const breath = .004 * Math.sin(w * 1.8);
 boy.th = A.thb; girl.th = A.thg;
-boy.bob = beatBob + walkBob + breath - .02 * wBow;
-girl.bob = beatBob + walkBob + breath - .07 * wBow;
-boy.lean = .07 * sway - .14 * A.wOpen + .5 * wBow + .05 * walking - .05 * A.wTw;
-girl.lean = .07 * sway + .14 * A.wOpen - .13 * wBow - .05 * walking;
-girl.sx = Math.cos(phi);
-girl.flare = clamp(spinFl + .3 * A.wOpen + .1 * Math.abs(Math.sin(Math.PI * (b - 4))) * A.wD);
+boy.sit = girl.sit = sit;
+boy.bob = beatBob + walkBob + breath - .02 * wBow - .4 * sit;
+girl.bob = beatBob + walkBob + breath - .07 * wBow - .4 * sit;
+boy.lean = .07 * sway - .14 * A.wOpen + .5 * wBow + .05 * walking - .05 * A.wTw + .06 * sit;
+girl.lean = .07 * sway + .14 * A.wOpen - .13 * wBow - .05 * walking - .22 * sit;
+girl.sx = lerp(Math.cos(phi), 1, sit);
+girl.flare = clamp(spinFl * up + .3 * A.wOpen + .1 * Math.abs(Math.sin(Math.PI * (b - 4))) * A.wD * up + .55 * sit);
 girl.hemX = -.045 * sway + .03 * walking;
 basis(boy); basis(girl);
 if (stepping) { step(boy, t, tt => angles(tt).thb, .35 * A.wD); step(girl, t, tt => angles(tt).thg, .35 * A.wD); }
 else { plant(boy); plant(girl); }
-const wWv = A.wWave * A.wD, wTw = A.wTw * (1 - A.wWave), wOp = A.wOpen * (1 - A.wWave);
-const wCl = Math.max(0, A.wD - wTw - wOp - wWv);
+if (sit > 0) {   // sitting down: knees up, feet out in front
+const q = hF / R;
+boy.feet.forEach((f, i) => { f.a = lerp(f.a, boy.th - (i ? .27 : .2) * q, sit); f.lift *= up; });
+girl.feet.forEach((f, i) => { f.a = lerp(f.a, girl.th + (i ? .14 : .09) * q, sit); f.lift *= up; });
+}
+const base = A.wD * up, wWv = A.wWave * A.wD, wGv = A.wGive * base * (1 - A.wWave), reach = 1 - ss(11.3, 11.6, b);
+const wTw = A.wTw * (1 - A.wWave), wOp = A.wOpen * (1 - A.wWave) * (1 - A.wGive);
+const wCl = Math.max(0, base - wTw - wOp - wWv - wGv);
 const sw = Math.sin(Math.PI * t / BEAT) * walking, lift = .012 * Math.sin(TAU * b);
 const Jc = mid(P(boy, .15, .7 + lift), P(girl, -.15, .7 + lift));
 const Jt = mid(P(boy, .2, 1.02), P(girl, -.19, 1.02));
 const Jo = mid(P(boy, .32, .74), P(girl, -.32, .74));
 const Jw = mid(P(boy, .16, .52), P(girl, -.16, .52));
-boy.hands[0] = blend([[wRest, P(boy, .03 + .1 * sw, .47)], [wBow, P(boy, .08, .57)], [wCl, Jc], [wTw, Jt], [wOp, Jo], [wWv, Jw]]);
-boy.hands[1] = blend([[wRest, P(boy, -.1 * sw, .47)], [wBow, P(boy, -.08, .5)], [wCl, P(girl, -.045, .61)], [wTw, P(boy, -.07, .5)], [wOp, P(boy, -.26, .93)], [wWv, P(boy, -.17 + .045 * Math.sin(w * 7), 1.03)]]);
-girl.hands[0] = blend([[wRest, P(girl, -.03 - .08 * sw, .47)], [wBow, P(girl, -.19, .45)], [wCl, Jc], [wTw, Jt], [wOp, Jo], [wWv, Jw]]);
-girl.hands[1] = blend([[wRest, P(girl, .02 + .08 * sw, .47)], [wBow, P(girl, .19, .45)], [wCl, P(boy, .03, .775)], [wTw, P(girl, .25 * girl.sx, .72)], [wOp, P(girl, .26, .93)], [wWv, P(girl, .17 + .045 * Math.sin(w * 7 + 1), 1.03)]]);
+const G = mid(P(boy, .16, .7), P(girl, -.16, .7));   // where he hands her the star
+boy.hands[0] = blend([[wRest, P(boy, .03 + .1 * sw, .47)], [wBow, P(boy, .08, .57)], [wCl, Jc], [wTw, Jt], [wOp, Jo], [wWv, Jw], [wGv, P(girl, -.045, .61)], [sit, P(girl, .05, .74)]]);
+boy.hands[1] = blend([[wRest, P(boy, -.1 * sw, .47)], [wBow, P(boy, -.08, .5)], [wCl, P(girl, -.045, .61)], [wTw, P(boy, -.07, .5)], [wOp, P(boy, -.26, .93)], [wWv, P(boy, -.17 + .045 * Math.sin(w * 7), 1.03)], [wGv * reach, P(boy, -.03, 1.12)], [wGv * (1 - reach), G], [sit, P(boy, -.13, .66)]]);
+girl.hands[0] = blend([[wRest, P(girl, -.03 - .08 * sw, .47)], [wBow, P(girl, -.19, .45)], [wCl, Jc], [wTw, Jt], [wOp, Jo], [wWv, Jw], [wGv, [G[0], G[1] + .03 * hF]], [sit, P(girl, -.05, .56)]]);
+girl.hands[1] = blend([[wRest, P(girl, .02 + .08 * sw, .47)], [wBow, P(girl, .19, .45)], [wCl, P(boy, .03, .775)], [wTw, P(girl, .25 * girl.sx, .72)], [wOp, P(girl, .26, .93)], [wWv, P(girl, .17 + .045 * Math.sin(w * 7 + 1), 1.03)], [wGv * reach, P(boy, .03, .775)], [wGv * (1 - reach), [G[0], G[1] + .03 * hF]], [sit, P(girl, .03, .55)]]);
+}
+function drawGift(b, w) {
+if (state !== "play" || b < 11 || b > 12.4) return;
+const k = W / 368, hand = boy.hands[1];
+let x, y, r;
+if (b < 11.35) { const q = eio((b - 11) / .35); x = lerp(mx, hand[0], q); y = lerp(W * .2, hand[1] - .04 * hF, q); r = lerp(4, 11, q) * k; }
+else if (b < 12) { x = hand[0]; y = hand[1] - .04 * hF; r = (11 + 4 * ss(11.6, 12, b)) * k; gift = [x, y]; }
+else { const q = eio((b - 12) / .4), from = gift || hand; x = lerp(from[0], mx, q); y = lerp(from[1], myF, q); r = lerp(15, 30, q) * k; ctx.globalAlpha = 1 - q; }
+ctx.shadowColor = "rgba(255,236,170,.95)"; ctx.shadowBlur = 16 * dpr; ctx.fillStyle = "#fffbe8";
+sparkle(x, y, r * (1 + .15 * Math.sin(w * 9)), w * .8);
+ctx.shadowBlur = 0; ctx.globalAlpha = 1;
 }

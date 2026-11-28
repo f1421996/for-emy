@@ -10,6 +10,8 @@ const SPARK = ["#fff4d6", "#f2cf8e", "#becdff", "#f0a6c0", "#a8e6d9"];
 const UNLOCK_AT = window.__UNLOCK || "2026-11-30T00:00:00+02:00";
 const unlockMs = UNLOCK_AT ? Date.parse(UNLOCK_AT) : 0;
 const bypass = /open/.test(location.hash + location.search);
+const MOONS = 457, CRESCENT = .06;
+const CAKE_T = 14.4 * BAR;
 document.documentElement.lang = "ar";
 document.documentElement.dir = "rtl";
 const $ = s => document.querySelector(s);
@@ -18,6 +20,7 @@ const title = $("#title"), cap = $("#cap"), greet = $("#greet"), muteBtn = $("#m
 const before = $("#before"), after = $("#after");
 const eyebrow = $("#eyebrow"), lockEl = $("#lock"), lockNote = $("#locknote"), secretEl = $("#secret");
 const gate = $("#gate"), pwInput = $("#pw"), pwErr = $("#pwerr");
+const blowBtn = $("#blow");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const lerp = (a, b, u) => a + (b - a) * u;
@@ -33,6 +36,9 @@ let state = "rest", p0 = 0, last = 0, raf = 0, nextShoot = 1.5, nextBurst = 0, c
 let actx = null, master = null, bus = null, muted = false;
 let nameNodes = [], nameEdges = [], secretOn = false, locked = false, lockTimer = 0;
 let photoOk = false, encData = null;
+let blowT = null, postIdx = 0, tl = 0, counting = false, puffs = [], gift = null, starting = false;
+let mic = null, analyser = null, micBuf = null, micLevel = 0, micHot = 0;
+let tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0, lastShake = 0, motionOn = false, dragging = false, lastTrail = 0;
 const mkFeet = () => [0, 1].map(() => ({ a: 0, from: 0, to: 0, t0: -9, dur: 1, lift: 0, amp: 0 }));
 const boy = { face: 1, col: "#cbd7ff", glow: "rgba(170,190,255,.6)", th: 0, bob: 0, lean: 0, feet: mkFeet(), stepIdx: -1, liftAmt: .038, hands: [[0, 0], [0, 0]] };
 const girl = { face: -1, col: "#ffe9c2", glow: "rgba(255,214,150,.6)", th: 0, bob: 0, lean: 0, feet: mkFeet(), stepIdx: -1, liftAmt: .02, hands: [[0, 0], [0, 0]], sx: 1, flare: 0, hemX: 0 };

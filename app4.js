@@ -43,15 +43,16 @@ ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
 }
 ctx.globalAlpha = 1;
 }
-function drawShoots(w, dt) {
-if (w >= nextShoot) {
-nextShoot = w + 2.2 + rnd() * 3.5;
+function shootStar(delay) {
 const k = W / 368;
-shoots.push({ x: W * (.35 + .75 * rnd()), y: H * (.02 + .26 * rnd()), vx: -.46 * k, vy: .21 * k, age: 0, life: 700 });
+shoots.push({ x: W * (.35 + .75 * rnd()), y: H * (.02 + .26 * rnd()), vx: -.46 * k, vy: .21 * k, age: -delay, life: 700 });
 }
+function drawShoots(w, dt) {
+if (w >= nextShoot) { nextShoot = w + 2.2 + rnd() * 3.5; shootStar(0); }
 ctx.lineCap = "round";
 for (let i = shoots.length - 1; i >= 0; i--) {
 const s = shoots[i]; s.age += dt;
+if (s.age < 0) continue;
 if (s.age > s.life) { shoots.splice(i, 1); continue; }
 s.x += s.vx * dt; s.y += s.vy * dt;
 const tx = s.x - s.vx * 150, ty = s.y - s.vy * 150;
@@ -63,12 +64,20 @@ ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(tx, ty); ctx.stroke();
 }
 ctx.globalAlpha = 1;
 }
-function drawMoon(pa, pulse) {
+function drawMoon(pa, pulse, lit) {
 const halo = ctx.createRadialGradient(mx, my, R * .9, mx, my, R * 1.95);
-halo.addColorStop(0, "rgba(255,240,200," + (.34 + .12 * pulse) + ")"); halo.addColorStop(1, "rgba(255,240,200,0)");
+halo.addColorStop(0, "rgba(255,240,200," + (.34 + .12 * pulse) * (.3 + .7 * lit) + ")"); halo.addColorStop(1, "rgba(255,240,200,0)");
 ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, R * 1.95, 0, TAU); ctx.fill();
 const m = moonSprite;
 ctx.drawImage(m.c, mx - R - m.pad, my - R - m.pad, R * 2 + m.pad * 2, R * 2 + m.pad * 2);
+if (lit < .999) {   // the unlit part of a waxing moon: left limb, closed by the terminator
+const kx = 1 - 2 * lit;
+ctx.fillStyle = "rgba(9,14,40,.9)";
+ctx.beginPath();
+ctx.arc(mx, my, R + .6, -Math.PI / 2, Math.PI / 2, true);
+ctx.ellipse(mx, my, Math.abs(kx) * R, R + .6, 0, Math.PI / 2, kx > 0 ? -Math.PI / 2 : Math.PI * 1.5, kx > 0);
+ctx.fill();
+}
 if (pa > 0 && img) {
 ctx.save();
 ctx.beginPath(); ctx.arc(mx, my, R - .5, 0, TAU); ctx.clip();
@@ -85,7 +94,7 @@ ctx.globalAlpha = 1;
 }
 function drawLanterns(dt, far) {
 for (const l of lanterns) {
-if ((l.far || Math.abs(l.x - mx) < R + 14) !== far) continue;
+if ((l.far || (!l.wish && Math.abs(l.x - mx) < R + 14)) !== far) continue;
 if (far) { l.y -= l.v * dt / 1000; l.t += dt / 1000; if (l.y < -50) { l.y = H + 40 + rnd() * 80; l.x = W * (.06 + .88 * rnd()); } }
 else { l.y -= l.v * dt / 1000; l.t += dt / 1000; if (l.y < -50) { l.y = H + 40 + rnd() * 80; l.x = W * (.06 + .88 * rnd()); } }
 const x = l.x + Math.sin(l.t * .7 + l.ph) * 10, s = l.s, h = s * 1.3;
@@ -111,8 +120,8 @@ rockets.push({ x, y, y0: y + H * .24, age: -delay, col: SPARK[(rnd() * SPARK.len
 }
 function volley(n) { for (let i = 0; i < n; i++) spawnRocket(i * 150); }
 function fireworks(t, b, dt) {
-if (state === "play" && b >= 14.5 && t >= nextBurst) {
-nextBurst = t + (b < 20 ? .38 + rnd() * .5 : 1.8 + rnd() * 2.4);
+if (state === "play" && blowT !== null && t >= nextBurst) {
+nextBurst = t + (t - blowT < 10 ? .38 + rnd() * .5 : 1.8 + rnd() * 2.4);
 spawnRocket(0);
 }
 const k = W / 368;
@@ -144,6 +153,52 @@ sparkle(s.x, s.y, s.sz * (.5 + .5 * q), s.rot + s.age * .001);
 }
 ctx.globalAlpha = 1;
 }
+function rrect(x, y, w, h, r) {
+ctx.beginPath(); ctx.moveTo(x + r, y);
+ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawCake(t, w, dt) {
+if (state !== "play" || t < CAKE_T || (blowT !== null && t > blowT + 2.8)) return;
+const k = W / 368, inn = eio(clamp((t - CAKE_T) / .7)), out = blowT === null ? 1 : 1 - ss(blowT + .7, blowT + 1.8, t);
+const cx = mx, by = W * .3, cw = W * .34 * inn, ch = W * .115 * inn, hc = W * .065 * inn, lit = blowT === null;
+const top = by - ch - hc;
+ctx.save();
+ctx.globalAlpha = out * inn;
+const gl = ctx.createRadialGradient(cx, by - ch, 0, cx, by - ch, W * .3);
+gl.addColorStop(0, "rgba(255,214,150," + (lit ? .3 : .1) + ")"); gl.addColorStop(1, "rgba(255,214,150,0)");
+ctx.fillStyle = gl; ctx.fillRect(cx - W * .3, by - ch - W * .3, W * .6, W * .6);
+ctx.fillStyle = "#cbd7ff"; ctx.beginPath(); ctx.ellipse(cx, by, cw * .62, 5 * k, 0, 0, TAU); ctx.fill();
+const gr = ctx.createLinearGradient(0, by - ch, 0, by); gr.addColorStop(0, "#ffe9c2"); gr.addColorStop(1, "#eec98d");
+ctx.fillStyle = gr; rrect(cx - cw / 2, by - ch, cw, ch, 7 * k * inn); ctx.fill();
+ctx.fillStyle = "#f0a6c0"; ctx.fillRect(cx - cw / 2 + 5 * k, by - ch * .3, cw - 10 * k, 2.4 * k);
+ctx.fillStyle = "#fff8ea"; rrect(cx - cw / 2, by - ch, cw, ch * .4, 7 * k * inn); ctx.fill();
+for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(cx - cw / 2 + cw * (i + .5) / 6, by - ch * .62, cw * .075, 0, Math.PI); ctx.fill(); }
+const cols = ["#becdff", "#f0a6c0", "#a8e6d9", "#f0a6c0", "#becdff"];
+for (let i = 0; i < 5; i++) {
+const x = cx + (i - 2) * cw * .19;
+ctx.fillStyle = cols[i]; rrect(x - 2.6 * k, top, 5.2 * k, hc + 2 * k, 2 * k); ctx.fill();
+if (!lit) continue;
+const fl = (1 + .14 * Math.sin(w * 17 + i * 2.1) + .08 * Math.sin(w * 29 + i)) * (1 - .55 * micLevel);
+const fh = W * .042 * fl, lean = (micLevel * .9 + .06 * Math.sin(w * 5 + i)) * W * .03;
+ctx.shadowColor = "rgba(255,180,80,.9)"; ctx.shadowBlur = 12 * dpr; ctx.fillStyle = "#ffd98a";
+ctx.beginPath(); ctx.moveTo(x, top - k);
+ctx.quadraticCurveTo(x - fh * .42 + lean * .4, top - fh * .45, x + lean, top - fh);
+ctx.quadraticCurveTo(x + fh * .42 + lean * .4, top - fh * .45, x, top - k); ctx.fill();
+ctx.shadowBlur = 0; ctx.fillStyle = "#fffbe8";
+ctx.beginPath(); ctx.ellipse(x + lean * .3, top - fh * .28, fh * .13, fh * .22, 0, 0, TAU); ctx.fill();
+}
+ctx.restore();
+for (let i = puffs.length - 1; i >= 0; i--) {   // smoke once the candles are out
+const p = puffs[i]; p.age += dt;
+if (p.age < 0) continue;
+if (p.age > p.life) { puffs.splice(i, 1); continue; }
+p.x += p.vx * dt + Math.sin(p.age * .004 + i) * .12; p.y += p.vy * dt;
+const q = p.age / p.life;
+ctx.fillStyle = "rgba(205,210,238," + .5 * (1 - q) + ")";
+ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + 2 * q), 0, TAU); ctx.fill();
+}
+}
 function drawClouds(dt) {
 for (const c of clouds) {
 c.x += c.v * dt / 1000;
@@ -154,31 +209,3 @@ ctx.drawImage(cloudSprite, c.x, c.y - 60 * c.sc, cw, 120 * c.sc);
 }
 ctx.globalAlpha = 1;
 }
-function setCap(txt) {
-const k = ++capTok;
-cap.classList.remove("on");
-setTimeout(() => { if (k !== capTok) return; cap.textContent = txt; if (txt) cap.classList.add("on"); }, reduce ? 0 : 390);
-}
-const CUES = [
-[.02, () => { title.classList.add("off"); muteBtn.hidden = !actx; setCap("الليلة القمر ساب مكانه في السما…"); }],
-[2, () => setCap("ونزل مخصوص عشان عيد ميلادك.")],
-[4.3, () => setCap("والليلة دي، كله بيرقص.")],
-[7.5, () => setCap("عشان في واحدة بتحب القمر والنجوم…")],
-[10, () => setCap("اسمها مكتوب فوق في السما.")],
-[12, () => setCap("والنجوم قررت ترسمها على وش القمر.")],
-[14.4, () => { setCap(""); greet.classList.add("on"); }],
-[15, () => {
-if (lanterns.length) return;
-for (let i = 0; i < 11; i++) {
-const far = i % 3 === 0;
-lanterns.push({ x: W * (.06 + .88 * rnd()), y: H + 30 + rnd() * H * .9, s: (far ? 10 : 14 + rnd() * 10) * W / 368, v: (far ? 12 : 17 + rnd() * 12) * W / 368, t: rnd() * 9, ph: rnd() * TAU, far });
-}
-}],
-[16.2, () => {
-after.querySelectorAll(".r").forEach((el, i) => { el.style.animationDelay = (i * 300) + "ms"; });
-after.hidden = false; after.classList.add("show");
-}],
-[24, () => { if (!secretOn) setCap("لسه في سر صغير مستخبي هنا…"); }],
-[28.5, () => { if (!secretOn) setCap("جرّبي تدوسي على القمر."); }],
-[34, () => { if (!secretOn) setCap(""); }]
-];

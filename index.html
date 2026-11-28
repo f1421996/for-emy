@@ -61,6 +61,7 @@ aspect-ratio: 5 / 8;
 overflow: hidden;
 border-radius: 26px;
 container-type: inline-size;
+touch-action: pan-y;
 background: linear-gradient(to bottom, var(--night-900) 0%, var(--night-700) 46%, var(--night-500) 78%, var(--dusk) 112%);
 box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px #000;
 }
@@ -100,6 +101,13 @@ position: absolute; left: .6rem; top: .6rem;
 width: 2rem; height: 2rem; padding: 0; border-radius: 50%;
 font: 500 1rem var(--font-body); line-height: 1;
 border: 1px solid var(--line); background: var(--veil); color: var(--gold);
+cursor: pointer;
+}
+.blow {
+position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+font: 700 .95rem var(--font-body); white-space: nowrap;
+padding: .6rem 1.3rem; border-radius: 999px;
+border: 1px solid var(--gold); background: var(--shade); color: var(--gold);
 cursor: pointer;
 }
 .mute.off { color: var(--muted); text-decoration: line-through; }
@@ -142,7 +150,7 @@ text-align: center;
 .field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .err { min-height: 1.6em; font-size: .9rem; color: var(--warn); }
 .btn.ghost { background: transparent; color: var(--gold); font-weight: 500; }
-.btn:focus-visible, .mute:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.btn:focus-visible, .mute:focus-visible, .blow:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .stars { width: min(100%, 20rem); display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-top: .6rem; }
 .stars h2 { margin: 0 0 .3rem; font: 500 .95rem var(--font-body); color: var(--muted); }
 .stars ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; }
@@ -179,6 +187,7 @@ text-align: center;
 <span class="s1">لقيتي السر</span>
 <span class="s2">النجوم بتتعد، والقمر بيطلع كل ليلة… لكن واحدة زيك بتيجي مرة واحدة.</span>
 </p>
+<button class="blow" id="blow" type="button" hidden>شغّلي المايك وانفخي</button>
 <button class="mute" id="mute" type="button" aria-label="كتم الصوت" hidden>♪</button>
 </div>
 <p class="label" dir="ltr">Happy Birthday, Emy · <span data-n>4072</span> stars · 1 moon</p>
@@ -197,6 +206,7 @@ text-align: center;
 </section>
 <section class="block" id="after" hidden>
 <p class="r"><span data-n>4072</span> نجمة وقمر كامل سابوا السما الليلة عشان يحتفلوا بيكي.</p>
+<p class="r">ليلة ميلادك كان القمر هلال عمره يومين. من يومها اكتمل 457 مرة، وولا مرة كان أحلى منك.</p>
 <div class="stars">
 <h2 class="r">أمنيات عيد ميلادك</h2>
 <ul>
@@ -205,6 +215,11 @@ text-align: center;
 <li class="r"><span>ومني</span>كل اللي نفسك فيه يتحقق</li>
 </ul>
 </div>
+<form class="block r" id="wish">
+<label for="wishtxt">اكتبي أمنيتك وطيّريها للسما. محدش هيشوفها غيرك.</label>
+<input class="field" id="wishtxt" type="text" maxlength="80" autocomplete="off" dir="auto">
+<button class="btn ghost" type="submit">طيّريها</button>
+</form>
 <p class="r close">الاسم إيمان، والدلع إيمي، والنور مايتكررش.</p>
 <button class="btn ghost r" id="again" type="button">شوفي الحفلة تاني</button>
 </section>

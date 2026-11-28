@@ -1,4 +1,44 @@
 "use strict";
+function setCap(txt) {
+const k = ++capTok;
+cap.classList.remove("on");
+setTimeout(() => { if (k !== capTok) return; cap.textContent = txt; if (txt) cap.classList.add("on"); }, reduce ? 0 : 390);
+}
+function spawnLanterns() {
+if (lanterns.length) return;
+for (let i = 0; i < 11; i++) {
+const far = i % 3 === 0;
+lanterns.push({ x: W * (.06 + .88 * rnd()), y: H + 30 + rnd() * H * .9, s: (far ? 10 : 14 + rnd() * 10) * W / 368, v: (far ? 12 : 17 + rnd() * 12) * W / 368, t: rnd() * 9, ph: rnd() * TAU, far });
+}
+}
+const CUES = [
+[.02, () => { title.classList.add("off"); muteBtn.hidden = !actx; setCap("ليلة ما اتولدتي، القمر كان هلال عمره يومين…"); }],
+[2.6 / BAR, () => { capTok++; counting = true; cap.setAttribute("aria-live", "off"); cap.classList.add("on"); }],
+[3.25, () => { counting = false; cap.setAttribute("aria-live", "polite"); setCap("والليلة نزل مخصوص عشان عيد ميلادك."); }],
+[4.5, () => setCap("والليلة دي، كله بيرقص.")],
+[7.5, () => setCap("عشان في واحدة بتحب القمر والنجوم…")],
+[10, () => setCap("اسمها مكتوب فوق في السما.")],
+[11.05, () => setCap("فقطفلها منه نجمة.")],
+[12, () => setCap("والنجوم قررت ترسمها على وش القمر.")],
+[14.4, () => {
+if (blowT !== null) return;
+const canMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+blowBtn.hidden = !canMic;
+setCap(canMic ? "اتمني أمنية… وانفخي الشمع." : "اتمني أمنية… ودوسي على التورتة.");
+}],
+[18.6, () => { if (blowT === null && !analyser) setCap("أو دوسي على التورتة تطفي الشمع."); }]
+];
+const POST = [
+[.9, () => { greet.classList.add("on"); if (!reduce) volley(6); }],
+[1.6, spawnLanterns],
+[3.4, () => {
+after.querySelectorAll(".r").forEach((el, i) => { el.style.animationDelay = (i * 300) + "ms"; });
+after.hidden = false; after.classList.add("show");
+}],
+[16, () => { if (!secretOn) setCap("لسه في سر صغير مستخبي هنا…"); }],
+[23, () => { if (!secretOn) setCap("جرّبي تدوسي على القمر."); }],
+[31, () => { if (!secretOn) setCap(""); }]
+];
 function pluck(m, t, len, vol) {
 const dur = 1.1 + len * .3, f = 440 * Math.pow(2, (m - 69) / 12);
 const g = actx.createGain(), o = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
@@ -7,16 +47,22 @@ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .0
 o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus);
 o.start(t); o2.start(t); o.stop(t + dur + .05); o2.stop(t + dur + .05);
 }
-function startMusic() {
+function initAudio() {
 const AC = window.AudioContext || window.webkitAudioContext;
 if (!AC) return;
 try {
 actx = new AC();
+if (actx.state === "suspended") actx.resume();
 master = actx.createGain(); master.gain.value = muted ? 0 : .9; master.connect(actx.destination);
 bus = actx.createGain();
 const delay = actx.createDelay(), fb = actx.createGain(), wet = actx.createGain();
 delay.delayTime.value = BEAT * .75; fb.gain.value = .24; wet.gain.value = .28;
 bus.connect(master); bus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+} catch (err) { actx = null; bus = null; }
+}
+function scheduleMusic() {
+if (!actx || !bus) return;
+try {
 const a0 = actx.currentTime + .12;
 const tone = (m, beat, len, vol) => pluck(m, a0 + beat * BEAT, len, vol);
 [[67, 74, 71, 74, 79, 74], [64, 71, 67, 71, 76, 71], [60, 67, 64, 67, 72, 67], [62, 69, 66, 69]]
