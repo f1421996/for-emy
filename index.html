@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a1030">
+<title>كوكبة إيمي</title>
+<meta property="og:title" content="إيمي ✦">
+<meta property="og:description" content="في حاجة مستنياكي هنا.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@1,500&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root {
+color-scheme: dark;
+--night-900: #0a1030;
+--night-700: #18214f;
+--night-500: #343a80;
+--dusk: #b56f8e;
+--text: #f5efe1;
+--muted: #aeb4d8;
+--gold: #f2cf8e;
+--ink: #0a1030;
+--line: rgba(242, 207, 142, .3);
+--veil: rgba(10, 16, 48, .55);
+--shade: rgba(10, 16, 48, .85);
+--warn: #f6b0bd;
+--font-display: "Aref Ruqaa", "Amiri", "Times New Roman", serif;
+--font-body: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+--font-label: "Cormorant Garamond", Georgia, serif;
+}
+html { background: var(--night-900); }
+[hidden] { display: none !important; }
+body {
+min-height: 100%;
+background: radial-gradient(120% 55% at 50% 0%, var(--night-700), var(--night-900) 70%) no-repeat var(--night-900);
+color: var(--text);
+font-family: var(--font-body);
+font-size: 1.0625rem;
+line-height: 1.7;
+}
+.wrap {
+max-width: 28rem;
+margin-inline: auto;
+padding-block: 1.25rem 3rem;
+padding-left: max(16px, env(safe-area-inset-left, 0px));
+padding-right: max(16px, env(safe-area-inset-right, 0px));
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 1.1rem;
+text-align: center;
+}
+.stage {
+position: relative;
+width: min(100%, 26rem);
+max-width: 100%;
+aspect-ratio: 5 / 8;
+overflow: hidden;
+border-radius: 26px;
+container-type: inline-size;
+background: linear-gradient(to bottom, var(--night-900) 0%, var(--night-700) 46%, var(--night-500) 78%, var(--dusk) 112%);
+box-shadow: 0 0 0 1px var(--line), 0 30px 70px -30px #000;
+}
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.veil { position: absolute; inset: 0 0 auto; height: 24%; background: linear-gradient(to bottom, var(--shade), transparent); pointer-events: none; }
+.veil.b { inset: auto 0 0; height: 15%; background: linear-gradient(to top, var(--veil), transparent); }
+.over {
+position: absolute; left: 0; right: 0; margin: 0;
+padding-inline: 6%;
+text-align: center; pointer-events: none;
+text-shadow: 0 2px 14px var(--shade);
+}
+.title { top: 6%; transition: opacity .8s ease, transform .8s ease; }
+.title.off { opacity: 0; transform: translateY(-10px); }
+.title p { margin: 0; color: var(--muted); font-size: 1rem; font-size: clamp(.8rem, 4.4cqw, 1.1rem); }
+.title h1 {
+margin: 0;
+font-family: var(--font-display); font-weight: 700;
+font-size: 4.2rem; font-size: 19cqw;
+line-height: 1.2; color: var(--gold);
+}
+.cap {
+bottom: 4.5%;
+font-size: 1rem; font-size: clamp(.9rem, 4.7cqw, 1.2rem);
+opacity: 0; transition: opacity .38s ease;
+text-wrap: balance;
+}
+.cap.on { opacity: 1; }
+.greet { top: 3%; display: flex; flex-direction: column; font-family: var(--font-display); }
+.greet .l1 { font-size: 1.7rem; font-size: 7.6cqw; line-height: 1.5; }
+.greet .l2 { font-size: 2.6rem; font-size: 12cqw; line-height: 1.3; color: var(--gold); font-weight: 700; }
+.greet i { display: inline-block; font-style: normal; opacity: 0; }
+.greet.on i { opacity: 1; animation: word 1s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 170ms); }
+@keyframes word { from { opacity: 0; transform: translateY(16px) scale(.9); filter: blur(7px); } }
+.mute {
+position: absolute; left: .6rem; top: .6rem;
+width: 2rem; height: 2rem; padding: 0; border-radius: 50%;
+font: 500 1rem var(--font-body); line-height: 1;
+border: 1px solid var(--line); background: var(--veil); color: var(--gold);
+cursor: pointer;
+}
+.mute.off { color: var(--muted); text-decoration: line-through; }
+.lock { top: 30%; display: flex; flex-direction: column; gap: .1em; }
+.lock p { margin: 0; }
+.lock .lk-days { font-size: 1rem; font-size: clamp(.85rem, 4.6cqw, 1.15rem); color: var(--muted); }
+.lock .lk-count {
+font: 700 2.4rem var(--font-body); font-size: 11.5cqw; line-height: 1.2;
+letter-spacing: .04em; color: var(--gold); font-variant-numeric: tabular-nums;
+}
+.secret {
+top: 3%; display: flex; flex-direction: column; gap: .15em;
+opacity: 0; transform: translateY(8px);
+transition: opacity 1s ease .35s, transform 1s ease .35s;
+}
+.secret.on { opacity: 1; transform: none; }
+.secret .s1 { font-size: .95rem; font-size: 4.2cqw; color: var(--gold); }
+.secret .s2 { font-family: var(--font-display); font-size: 1.25rem; font-size: 5.6cqw; line-height: 1.6; text-wrap: balance; }
+.greet { transition: opacity .6s ease; }
+.greet.gone { opacity: 0; }
+.label {
+margin: 0;
+font-family: var(--font-label); font-style: italic;
+font-size: 1.1rem; letter-spacing: .05em; color: var(--muted);
+}
+.block { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; width: 100%; }
+.block p { margin: 0; text-wrap: balance; }
+.btn {
+font: 700 1.05rem var(--font-body);
+padding: .8rem 2.2rem; border-radius: 999px;
+border: 1px solid var(--gold); background: var(--gold); color: var(--ink);
+cursor: pointer;
+}
+.field {
+font: 500 1.05rem var(--font-body);
+width: min(100%, 16rem); padding: .75rem 1.2rem; border-radius: 999px;
+border: 1px solid var(--line); background: var(--veil); color: var(--text);
+text-align: center;
+}
+.field:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.err { min-height: 1.6em; font-size: .9rem; color: var(--warn); }
+.btn.ghost { background: transparent; color: var(--gold); font-weight: 500; }
+.btn:focus-visible, .mute:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.stars { width: min(100%, 20rem); display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-top: .6rem; }
+.stars h2 { margin: 0 0 .3rem; font: 500 .95rem var(--font-body); color: var(--muted); }
+.stars ul { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; }
+.stars li { display: flex; flex-direction: column; padding: .7rem 0; border-top: 1px solid var(--line); }
+.stars li:last-child { border-bottom: 1px solid var(--line); }
+.stars li span { font-size: .85rem; color: var(--gold); }
+.stars li span::before { content: "✦ "; }
+.close { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.8; margin-top: .6rem; }
+.show .r { animation: rise .9s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+.title, .cap, .greet, .secret, .greet.on i, .show .r { animation: none; transition: none; }
+}
+</style>
+<main class="wrap" dir="rtl" lang="ar">
+<div class="stage" id="stage">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<div class="veil b"></div>
+<div class="over title" id="title">
+<p id="eyebrow">الليلة عيد ميلاد</p>
+<h1>إيمي</h1>
+</div>
+<p class="over cap" id="cap" aria-live="polite"></p>
+<p class="over greet" id="greet">
+<span class="l1"><i style="--i:0">كل</i> <i style="--i:1">سنة</i> <i style="--i:2">وانتي</i> <i style="--i:3">طيبة</i></span>
+<span class="l2"><i style="--i:5">يا</i> <i style="--i:6">إيمي</i></span>
+</p>
+<div class="over lock" id="lock" hidden>
+<p class="lk-days" id="lkdays">فاضل</p>
+<p class="lk-count" id="lkcount" dir="ltr">00:00:00</p>
+</div>
+<p class="over secret" id="secret">
+<span class="s1">لقيتي السر</span>
+<span class="s2">النجوم بتتعد، والقمر بيطلع كل ليلة… لكن واحدة زيك بتيجي مرة واحدة.</span>
+</p>
+<button class="mute" id="mute" type="button" aria-label="كتم الصوت" hidden>♪</button>
+</div>
+<p class="label" dir="ltr">Happy Birthday, Emy · <span data-n>4072</span> stars · 1 moon</p>
+<section class="block" id="locknote" hidden>
+<p>الحفلة هتبدأ أول ما عيد ميلادك يبدأ. ارجعي هنا الساعة 12 بالليل.</p>
+</section>
+<form class="block" id="gate" hidden>
+<label for="pw">الهدية دي ليكي انتي بس. اكتبي كلمة السر.</label>
+<input class="field" id="pw" type="password" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false">
+<button class="btn" id="pwgo" type="submit">افتحي</button>
+<p class="err" id="pwerr" role="alert"></p>
+</form>
+<section class="block" id="before">
+<p>القمر والنجوم محضّرين لك حفلة صغيرة. علّي الصوت ودوسي.</p>
+<button class="btn" id="go" type="button">ابدأي الحفلة</button>
+</section>
+<section class="block" id="after" hidden>
+<p class="r"><span data-n>4072</span> نجمة وقمر كامل سابوا السما الليلة عشان يحتفلوا بيكي.</p>
+<div class="stars">
+<h2 class="r">أمنيات عيد ميلادك</h2>
+<ul>
+<li class="r"><span>من القمر</span>سنة كلها نور</li>
+<li class="r"><span>من النجوم</span>ضحكة عمرها ما تطفي</li>
+<li class="r"><span>ومني</span>كل اللي نفسك فيه يتحقق</li>
+</ul>
+</div>
+<p class="r close">الاسم إيمان، والدلع إيمي، والنور مايتكررش.</p>
+<button class="btn ghost r" id="again" type="button">شوفي الحفلة تاني</button>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="app1.js"></script>
+<script src="app2.js"></script>
+<script src="app3.js"></script>
+<script src="app4.js"></script>
+<script src="app5.js"></script>
+<script src="app6.js"></script>
+</body>
+</html>

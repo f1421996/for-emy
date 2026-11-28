@@ -1,0 +1,38 @@
+"use strict";
+const PHOTO_ENC = "emy.json";
+const N = 72;                       // portrait grid: one star per cell inside the moon's disc
+const BEAT = 0.56, BAR = BEAT * 3;  // waltz time, shared by the music and the dance
+const TAU = Math.PI * 2;
+const HIP = 0.47, D0 = 0.1125, START = 0.5;
+const STAR_RGB = [[255, 244, 214], [242, 207, 142], [190, 205, 255]];
+const STAR = STAR_RGB.map(c => "rgb(" + c.join(",") + ")");
+const SPARK = ["#fff4d6", "#f2cf8e", "#becdff", "#f0a6c0", "#a8e6d9"];
+const UNLOCK_AT = window.__UNLOCK || "2026-11-30T00:00:00+02:00";
+const unlockMs = UNLOCK_AT ? Date.parse(UNLOCK_AT) : 0;
+const bypass = /open/.test(location.hash + location.search);
+document.documentElement.lang = "ar";
+document.documentElement.dir = "rtl";
+const $ = s => document.querySelector(s);
+const stage = $("#stage"), cv = $("#scene"), ctx = cv.getContext("2d");
+const title = $("#title"), cap = $("#cap"), greet = $("#greet"), muteBtn = $("#mute");
+const before = $("#before"), after = $("#after");
+const eyebrow = $("#eyebrow"), lockEl = $("#lock"), lockNote = $("#locknote"), secretEl = $("#secret");
+const gate = $("#gate"), pwInput = $("#pw"), pwErr = $("#pwerr");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, u) => a + (b - a) * u;
+const ss = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const win = (k, a, b) => ss(a - .22, a - .02, k) * (1 - ss(b - .02, b + .18, k));
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const rnd = Math.random;
+let W = 0, H = 0, dpr = 1, R = 0, mx = 0, my = 0, myF = 0, hF = 0, cell = 0;
+let img = null, pixels = null, moonSprite = null, cloudSprite = null;
+let stars = [], bg = [], shoots = [], sparks = [], rockets = [], lanterns = [], clouds = [];
+let state = "rest", p0 = 0, last = 0, raf = 0, nextShoot = 1.5, nextBurst = 0, cueIdx = 0, capTok = 0;
+let actx = null, master = null, bus = null, muted = false;
+let nameNodes = [], nameEdges = [], secretOn = false, locked = false, lockTimer = 0;
+let photoOk = false, encData = null;
+const mkFeet = () => [0, 1].map(() => ({ a: 0, from: 0, to: 0, t0: -9, dur: 1, lift: 0, amp: 0 }));
+const boy = { face: 1, col: "#cbd7ff", glow: "rgba(170,190,255,.6)", th: 0, bob: 0, lean: 0, feet: mkFeet(), stepIdx: -1, liftAmt: .038, hands: [[0, 0], [0, 0]] };
+const girl = { face: -1, col: "#ffe9c2", glow: "rgba(255,214,150,.6)", th: 0, bob: 0, lean: 0, feet: mkFeet(), stepIdx: -1, liftAmt: .02, hands: [[0, 0], [0, 0]], sx: 1, flare: 0, hemX: 0 };
