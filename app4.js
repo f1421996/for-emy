@@ -94,7 +94,7 @@ ctx.globalAlpha = 1;
 }
 function drawLanterns(dt, far) {
 for (const l of lanterns) {
-if ((l.far || (!l.wish && Math.abs(l.x - mx) < R + 14)) !== far) continue;
+if ((l.far || Math.abs(l.x - mx) < R + 14) !== far) continue;
 if (far) { l.y -= l.v * dt / 1000; l.t += dt / 1000; if (l.y < -50) { l.y = H + 40 + rnd() * 80; l.x = W * (.06 + .88 * rnd()); } }
 else { l.y -= l.v * dt / 1000; l.t += dt / 1000; if (l.y < -50) { l.y = H + 40 + rnd() * 80; l.x = W * (.06 + .88 * rnd()); } }
 const x = l.x + Math.sin(l.t * .7 + l.ph) * 10, s = l.s, h = s * 1.3;

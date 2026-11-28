@@ -38,7 +38,6 @@ let nameNodes = [], nameEdges = [], secretOn = false, locked = false, lockTimer 
 let photoOk = false, encData = null;
 let blowT = null, postIdx = 0, tl = 0, counting = false, puffs = [], gift = null, starting = false;
 let mic = null, analyser = null, micBuf = null, micLevel = 0, micHot = 0;
-let typing = false, skip = 0;
 let tiltX = 0, tiltY = 0, tiltTX = 0, tiltTY = 0, lastShake = 0, motionOn = false, dragging = false, lastTrail = 0;
 const mkFeet = () => [0, 1].map(() => ({ a: 0, from: 0, to: 0, t0: -9, dur: 1, lift: 0, amp: 0 }));
 const boy = { face: 1, col: "#cbd7ff", glow: "rgba(170,190,255,.6)", th: 0, bob: 0, lean: 0, feet: mkFeet(), stepIdx: -1, liftAmt: .038, hands: [[0, 0], [0, 0]] };
